@@ -6,13 +6,13 @@ import "mapbox-gl/dist/mapbox-gl.css";
 const MAPBOX_TOKEN = "pk.eyJ1IjoibGFuZGdyZW4iLCJhIjoiY2lmdG9jcmJjMDF5OHQwbTd3N25rcjhhcyJ9.qpVIAJhkz3i8_VGYSbu3Yw";
 
 const places = [
-  { icon: Waves, name: "Lido di Camaiore (strand)", time: "5 min", desc: "Vackra stränder med kristallklart vatten" },
-  { icon: TrainFront, name: "Camaiore station", time: "5 min", desc: "Tågförbindelse till Pisa, Lucca & Florens" },
-  { icon: ShoppingBag, name: "Forte dei Marmi", time: "8 min", desc: "Exklusiv shoppingdestination vid havet" },
-  { icon: MapPin, name: "Lucca", time: "25 min", desc: "Medeltida stad med fantastisk arkitektur" },
-  { icon: Plane, name: "Pisa flygplats (PSA)", time: "31 min", desc: "Närmaste internationella flygplats" },
-  { icon: Wine, name: "Chianti-kullarna", time: "45 min", desc: "Vinprovning i världens mest kända vindal" },
-  { icon: MapPin, name: "Florens", time: "45 min", desc: "Renässansens huvudstad – konst & kultur" },
+  { icon: Waves, name: "Lido di Camaiore (strand)", time: "5 min", desc: "Vackra stränder med kristallklart vatten", lng: 10.2400, lat: 43.9050 },
+  { icon: TrainFront, name: "Camaiore station", time: "5 min", desc: "Tågförbindelse till Pisa, Lucca & Florens", lng: 10.3050, lat: 43.9340 },
+  { icon: ShoppingBag, name: "Forte dei Marmi", time: "8 min", desc: "Exklusiv shoppingdestination vid havet", lng: 10.1690, lat: 43.9610 },
+  { icon: MapPin, name: "Lucca", time: "25 min", desc: "Medeltida stad med fantastisk arkitektur", lng: 10.5027, lat: 43.8429 },
+  { icon: Plane, name: "Pisa flygplats (PSA)", time: "31 min", desc: "Närmaste internationella flygplats", lng: 10.3926, lat: 43.6838 },
+  { icon: Wine, name: "Chianti-kullarna", time: "45 min", desc: "Vinprovning i världens mest kända vindal", lng: 11.25, lat: 43.45 },
+  { icon: MapPin, name: "Florens", time: "45 min", desc: "Renässansens huvudstad – konst & kultur", lng: 11.2558, lat: 43.7696 },
 ];
 
 interface MapMarker {
@@ -127,7 +127,20 @@ const MapSection = () => {
           {/* Places grid */}
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
             {places.map((place, i) => (
-              <div key={i} className="bg-card rounded-lg p-5 shadow-soft">
+              <div
+                key={i}
+                className="bg-card rounded-lg p-5 shadow-soft cursor-pointer transition-all hover:shadow-md hover:-translate-y-0.5"
+                onClick={() => {
+                  mapRef.current?.flyTo({
+                    center: [place.lng, place.lat],
+                    zoom: 14,
+                    pitch: 50,
+                    bearing: 0,
+                    duration: 1800,
+                    essential: true,
+                  });
+                }}
+              >
                 <div className="flex items-center gap-3 mb-2">
                   <place.icon className="w-5 h-5 text-primary" />
                   <h3 className="font-display text-lg font-medium text-foreground">{place.name}</h3>
