@@ -64,6 +64,7 @@ const DateSelector = () => {
   const [selectedDates, setSelectedDates] = useState<string[]>([]);
   const [name, setName] = useState("");
   const [guests, setGuests] = useState("1 vuxen");
+  const [transport, setTransport] = useState("egen-bil");
   const [submitted, setSubmitted] = useState(false);
   const [hoveredDate, setHoveredDate] = useState<string | null>(null);
   const [viewMonth] = useState(6); // July (0-indexed)
@@ -80,8 +81,9 @@ const DateSelector = () => {
       const from = parseInt(sorted[0].split("-")[2]);
       const to = parseInt(sorted[sorted.length - 1].split("-")[2]);
       const subject = encodeURIComponent(`Bokning Villa Galeotti – ${name}`);
+      const transportText = transport === "egen-bil" ? "Har egen bil" : transport === "flygplats" ? "Vill bli hämtad på flygplatsen" : "Vill bli hämtad på tågstationen";
       const body = encodeURIComponent(
-        `Hej Christian!\n\n${name} vill gärna komma till Villa Galeotti.\n\nDatum: ${from}–${to} juli 2026\nAntal dagar: ${selectedDates.length}\nSällskap: ${guests}\n\nHälsningar,\n${name}`
+        `Hej Christian!\n\n${name} vill gärna komma till Villa Galeotti.\n\nDatum: ${from}–${to} juli 2026\nAntal dagar: ${selectedDates.length}\nSällskap: ${guests}\nTransport: ${transportText}\n\nHälsningar,\n${name}`
       );
       window.open(`mailto:christian@landgren.nu?subject=${subject}&body=${body}`, "_self");
       setSubmitted(true);
@@ -306,12 +308,36 @@ const DateSelector = () => {
                 </div>
               </div>
 
-              <div className="flex items-start gap-2 bg-accent/20 rounded-lg p-4 mb-6">
-                <Info className="w-4 h-4 text-accent-foreground mt-0.5 flex-shrink-0" />
-                <p className="text-sm text-accent-foreground font-body">
-                  Jag hämtar er gärna vid flygplatsen i Pisa! Meddela flygtider så ordnar vi transport.
-                  Om huset är fullt kan du boka boende i närheten och ändå vara med på alla middagar och aktiviteter.
-                </p>
+              <div className="mb-6">
+                <label className="block text-sm text-muted-foreground mb-3 font-body">
+                  Hur tar ni er hit?
+                </label>
+                <div className="flex flex-col gap-2">
+                  {[
+                    { value: "egen-bil", label: "🚗 Egen bil" },
+                    { value: "flygplats", label: "✈️ Hämtas på Pisa flygplats" },
+                    { value: "tagstation", label: "🚂 Hämtas på Camaiore tågstation" },
+                  ].map((opt) => (
+                    <label
+                      key={opt.value}
+                      className={`flex items-center gap-3 px-4 py-3 rounded-lg cursor-pointer border transition-all ${
+                        transport === opt.value
+                          ? "border-primary bg-primary/5"
+                          : "border-border bg-card hover:border-primary/30"
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="transport"
+                        value={opt.value}
+                        checked={transport === opt.value}
+                        onChange={(e) => setTransport(e.target.value)}
+                        className="accent-primary"
+                      />
+                      <span className="font-body text-foreground text-sm">{opt.label}</span>
+                    </label>
+                  ))}
+                </div>
               </div>
 
               <button
