@@ -37,10 +37,11 @@ const PropertyInfo = () => {
             Om villan
           </h2>
           <p className="text-muted-foreground font-body leading-relaxed mb-8 text-lg">
-            Den historiska Villa Galeotti från 1800-talet med sin privata och klassiska toskanska
-            charm, omgiven av berg och fruktträd. 7 tunnland vackert toskanskt landskap med en
-            fantastisk pool. 25 min från Lucca, 25 min från Pisa flygplats, 5 min till stränderna
-            i Versilia och 8 min till Forte dei Marmi.
+            Den historiska Villa Galeotti med sin privata och klassiska toskanska charm, omgiven av 
+            berg, fruktträd och olivlundar. 7 tunnland vackert toskanskt landskap med en fantastisk 
+            pool inbäddad i grönskan. Två våningar med öppen planlösning, vardagsrum med öppen spis, 
+            kök och terrasser med utsikt över trädgården. 25 min från Lucca, 25 min från Pisa flygplats, 
+            5 min till stränderna i Versilia och 8 min till Forte dei Marmi.
           </p>
 
           {/* Vision text */}
