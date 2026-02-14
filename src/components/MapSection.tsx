@@ -24,14 +24,14 @@ interface MapMarker {
 }
 
 const markers: MapMarker[] = [
-  { lng: 10.401862, lat: 43.71594, title: "🏡 Villa Galeotti", desc: "Ert hus i Toscana!", color: "#b85c38" },
-  { lng: 10.3050, lat: 43.9120, title: "🏨 Hotell Lido di Camaiore", desc: "Strandhotell", color: "#6b8e4e" },
-  { lng: 10.3100, lat: 43.9400, title: "🏨 Hotell Camaiore", desc: "Hotell i centrum", color: "#6b8e4e" },
+  { lng: 10.3030, lat: 43.9380, title: "🏡 Villa Galeotti", desc: "Ert hus i Toscana!", color: "#b85c38" },
+  { lng: 10.2420, lat: 43.9060, title: "🏨 Hotell Lido di Camaiore", desc: "Strandhotell", color: "#6b8e4e" },
+  { lng: 10.3100, lat: 43.9350, title: "🏨 Hotell Camaiore", desc: "Hotell i centrum", color: "#6b8e4e" },
   { lng: 10.1690, lat: 43.9610, title: "🏨 Hotell Forte dei Marmi", desc: "Lyxhotell vid havet", color: "#6b8e4e" },
-  { lng: 10.3080, lat: 43.9150, title: "🏖️ Strand", desc: "Lido di Camaiore", color: "#d4943a" },
+  { lng: 10.2400, lat: 43.9050, title: "🏖️ Strand", desc: "Lido di Camaiore", color: "#d4943a" },
   { lng: 10.5027, lat: 43.8429, title: "🏛️ Lucca", desc: "Medeltida stad", color: "#d4943a" },
   { lng: 10.3926, lat: 43.6838, title: "✈️ Pisa flygplats", desc: "PSA", color: "#d4943a" },
-  { lng: 10.3060, lat: 43.9350, title: "🚂 Camaiore station", desc: "Tågstation", color: "#d4943a" },
+  { lng: 10.3050, lat: 43.9340, title: "🚂 Camaiore station", desc: "Tågstation", color: "#d4943a" },
 ];
 
 const MapSection = () => {
@@ -47,8 +47,8 @@ const MapSection = () => {
       const map = new mapboxgl.default.Map({
         container: mapContainer.current!,
         style: "mapbox://styles/mapbox/outdoors-v12",
-        center: [10.35, 43.82],
-        zoom: 9.5,
+        center: [10.32, 43.88],
+        zoom: 10,
       });
 
       map.addControl(new mapboxgl.default.NavigationControl(), "top-right");
