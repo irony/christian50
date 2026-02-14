@@ -49,6 +49,8 @@ const MapSection = () => {
         style: "mapbox://styles/mapbox/outdoors-v12",
         center: [10.32, 43.88],
         zoom: 10,
+        pitch: 45,
+        bearing: -10,
       });
 
       map.addControl(new mapboxgl.default.NavigationControl(), "top-right");
