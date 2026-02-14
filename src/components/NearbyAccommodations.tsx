@@ -7,7 +7,7 @@ const accommodations = [
     type: "Hotell",
     distance: "5–15 min",
     description: "Hitta hotell nära villan i centrala Camaiore",
-    url: "https://www.hotels.com/Hotel-Search?destination=Camaiore%2C+Tuscany%2C+Italy&startDate=2026-07-05&endDate=2026-07-26&adults=2",
+    url: "https://www.booking.com/searchresults.en-us.html?ss=Camaiore%2C+Tuscany%2C+Italy&checkin_year=2026&checkin_month=7&checkin_monthday=5&checkout_year=2026&checkout_month=7&checkout_monthday=26&group_adults=2&group_children=0&no_rooms=1&dest_id=-112644&dest_type=city",
     rating: 4.5,
   },
   {
@@ -15,7 +15,7 @@ const accommodations = [
     type: "Strandhotell",
     distance: "10 min",
     description: "Boenden vid stranden i Lido di Camaiore",
-    url: "https://www.hotels.com/Hotel-Search?destination=Lido+di+Camaiore%2C+Tuscany%2C+Italy&startDate=2026-07-05&endDate=2026-07-26&adults=2",
+    url: "https://www.booking.com/searchresults.en-us.html?ss=Lido+di+Camaiore%2C+Tuscany%2C+Italy&checkin_year=2026&checkin_month=7&checkin_monthday=5&checkout_year=2026&checkout_month=7&checkout_monthday=26&group_adults=2&group_children=0&no_rooms=1&dest_type=city",
     rating: 4.3,
   },
   {
@@ -23,7 +23,7 @@ const accommodations = [
     type: "Lyxhotell",
     distance: "15 min",
     description: "Exklusiva hotell vid havet i Forte dei Marmi",
-    url: "https://www.hotels.com/Hotel-Search?destination=Forte+dei+Marmi%2C+Tuscany%2C+Italy&startDate=2026-07-05&endDate=2026-07-26&adults=2",
+    url: "https://www.booking.com/searchresults.en-us.html?ss=Forte+dei+Marmi%2C+Tuscany%2C+Italy&checkin_year=2026&checkin_month=7&checkin_monthday=5&checkout_year=2026&checkout_month=7&checkout_monthday=26&group_adults=2&group_children=0&no_rooms=1&dest_type=city",
     rating: 4.6,
   },
 ];
