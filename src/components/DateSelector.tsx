@@ -1,0 +1,360 @@
+import { useState } from "react";
+import { motion } from "framer-motion";
+import { Check, Info, ChevronLeft, ChevronRight, Users } from "lucide-react";
+
+// Mock data for existing bookings
+const existingBookings: { name: string; dates: string[]; guests: number }[] = [
+  {
+    name: "Anna & Erik",
+    dates: ["2026-07-06", "2026-07-07", "2026-07-08", "2026-07-09", "2026-07-10", "2026-07-11", "2026-07-12"],
+    guests: 2,
+  },
+  {
+    name: "Lisa",
+    dates: ["2026-07-05", "2026-07-06", "2026-07-07", "2026-07-08"],
+    guests: 1,
+  },
+  {
+    name: "Johan & Maria",
+    dates: ["2026-07-19", "2026-07-20", "2026-07-21", "2026-07-22", "2026-07-23", "2026-07-24", "2026-07-25"],
+    guests: 2,
+  },
+  {
+    name: "Karin",
+    dates: ["2026-07-20", "2026-07-21", "2026-07-22"],
+    guests: 1,
+  },
+  {
+    name: "Peter",
+    dates: ["2026-07-22", "2026-07-23", "2026-07-24", "2026-07-25"],
+    guests: 1,
+  },
+];
+
+const STAY_START = new Date(2026, 6, 5); // July 5
+const STAY_END = new Date(2026, 6, 25);   // July 25
+
+const MAX_GUESTS = 8;
+const DAY_NAMES = ["Mån", "Tis", "Ons", "Tor", "Fre", "Lör", "Sön"];
+const MONTH_NAMES = ["Januari", "Februari", "Mars", "April", "Maj", "Juni", "Juli", "Augusti", "September", "Oktober", "November", "December"];
+
+function formatDateKey(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function isInRange(d: Date): boolean {
+  return d >= STAY_START && d <= STAY_END;
+}
+
+function getGuestsOnDate(dateKey: string): { names: string[]; count: number } {
+  const names: string[] = [];
+  let count = 0;
+  for (const b of existingBookings) {
+    if (b.dates.includes(dateKey)) {
+      names.push(b.name);
+      count += b.guests;
+    }
+  }
+  return { names, count };
+}
+
+function getDaysInMonth(year: number, month: number): Date[] {
+  const days: Date[] = [];
+  const d = new Date(year, month, 1);
+  while (d.getMonth() === month) {
+    days.push(new Date(d));
+    d.setDate(d.getDate() + 1);
+  }
+  return days;
+}
+
+const DateSelector = () => {
+  const [selectedDates, setSelectedDates] = useState<string[]>([]);
+  const [name, setName] = useState("");
+  const [guests, setGuests] = useState("1");
+  const [submitted, setSubmitted] = useState(false);
+  const [hoveredDate, setHoveredDate] = useState<string | null>(null);
+  const [viewMonth] = useState(6); // July (0-indexed)
+
+  const toggleDate = (dateKey: string) => {
+    setSelectedDates((prev) =>
+      prev.includes(dateKey) ? prev.filter((d) => d !== dateKey) : [...prev, dateKey]
+    );
+  };
+
+  const handleSubmit = () => {
+    if (selectedDates.length > 0 && name) {
+      setSubmitted(true);
+    }
+  };
+
+  const days = getDaysInMonth(2026, viewMonth);
+  // Monday = 0, Sunday = 6 (ISO week)
+  const firstDayOfWeek = (days[0].getDay() + 6) % 7;
+  const paddingDays = Array.from({ length: firstDayOfWeek }, (_, i) => i);
+
+  const sortedSelected = [...selectedDates].sort();
+  const firstDate = sortedSelected.length > 0 ? sortedSelected[0] : null;
+  const lastDate = sortedSelected.length > 0 ? sortedSelected[sortedSelected.length - 1] : null;
+
+  return (
+    <section id="booking" className="py-20 bg-card">
+      <div className="container mx-auto px-6">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6 }}
+          className="max-w-4xl mx-auto"
+        >
+          <h2 className="font-display text-3xl md:text-4xl font-medium text-foreground mb-3 text-center">
+            Välj dina dagar
+          </h2>
+          <p className="text-muted-foreground font-body text-center mb-10">
+            Klicka på de dagar du vill komma. Du kan se vilka andra som redan är där.
+          </p>
+
+          {/* Calendar */}
+          <div className="bg-background rounded-xl shadow-soft p-6 md:p-8 mb-8">
+            {/* Month header */}
+            <div className="flex items-center justify-center mb-6">
+              <h3 className="font-display text-2xl font-medium text-foreground">
+                {MONTH_NAMES[viewMonth]} 2026
+              </h3>
+            </div>
+
+            {/* Day name headers */}
+            <div className="grid grid-cols-7 gap-1 mb-2">
+              {DAY_NAMES.map((d) => (
+                <div key={d} className="text-center text-xs font-body font-medium text-muted-foreground py-1">
+                  {d}
+                </div>
+              ))}
+            </div>
+
+            {/* Day cells */}
+            <div className="grid grid-cols-7 gap-1">
+              {paddingDays.map((i) => (
+                <div key={`pad-${i}`} />
+              ))}
+              {days.map((day) => {
+                const dateKey = formatDateKey(day);
+                const inRange = isInRange(day);
+                const isSelected = selectedDates.includes(dateKey);
+                const { names, count } = getGuestsOnDate(dateKey);
+                const spotsLeft = MAX_GUESTS - count;
+                const isHovered = hoveredDate === dateKey;
+
+                return (
+                  <div key={dateKey} className="relative">
+                    <button
+                      disabled={!inRange}
+                      onClick={() => inRange && toggleDate(dateKey)}
+                      onMouseEnter={() => setHoveredDate(dateKey)}
+                      onMouseLeave={() => setHoveredDate(null)}
+                      className={`w-full aspect-square rounded-lg flex flex-col items-center justify-center text-sm font-body transition-all relative ${
+                        !inRange
+                          ? "text-muted-foreground/30 cursor-default"
+                          : isSelected
+                          ? "bg-primary text-primary-foreground shadow-md ring-2 ring-primary/30"
+                          : count > 0
+                          ? "bg-secondary/10 text-foreground hover:bg-secondary/20 cursor-pointer"
+                          : "bg-background text-foreground hover:bg-muted cursor-pointer border border-border"
+                      }`}
+                    >
+                      <span className={`font-medium ${isSelected ? "text-lg" : ""}`}>
+                        {day.getDate()}
+                      </span>
+                      {inRange && count > 0 && (
+                        <span className={`text-[10px] leading-tight ${isSelected ? "text-primary-foreground/80" : "text-secondary"}`}>
+                          {count}/{MAX_GUESTS}
+                        </span>
+                      )}
+                      {isSelected && (
+                        <div className="absolute -top-1 -right-1 w-4 h-4 bg-primary rounded-full flex items-center justify-center ring-2 ring-background">
+                          <Check className="w-2.5 h-2.5 text-primary-foreground" />
+                        </div>
+                      )}
+                    </button>
+
+                    {/* Hover tooltip */}
+                    {isHovered && inRange && (
+                      <div className="absolute z-20 bottom-full left-1/2 -translate-x-1/2 mb-2 bg-foreground text-primary-foreground text-xs font-body rounded-lg px-3 py-2 whitespace-nowrap shadow-lg">
+                        <div className="font-medium mb-0.5">
+                          {day.getDate()} juli
+                        </div>
+                        {names.length > 0 ? (
+                          <>
+                            <div className="text-primary-foreground/70">
+                              {names.join(", ")}
+                            </div>
+                            <div className="text-primary-foreground/50 mt-0.5">
+                              {spotsLeft > 0
+                                ? `${spotsLeft} platser kvar i huset`
+                                : "Huset fullt – bo i närheten?"}
+                            </div>
+                          </>
+                        ) : (
+                          <div className="text-primary-foreground/70">Inga bokningar ännu</div>
+                        )}
+                        <div className="absolute top-full left-1/2 -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-l-transparent border-r-transparent border-t-foreground" />
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Legend */}
+            <div className="flex flex-wrap justify-center gap-4 mt-6 text-xs font-body text-muted-foreground">
+              <span className="flex items-center gap-1.5">
+                <span className="w-4 h-4 rounded border border-border bg-background inline-block" /> Ledigt
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="w-4 h-4 rounded bg-secondary/10 inline-block" /> Delvis bokat
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="w-4 h-4 rounded bg-primary inline-block" /> Ditt val
+              </span>
+            </div>
+          </div>
+
+          {/* Guest list for selected period */}
+          {selectedDates.length > 0 && (
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="bg-background rounded-xl shadow-soft p-6 mb-8"
+            >
+              <h3 className="font-display text-lg font-medium text-foreground mb-4 flex items-center gap-2">
+                <Users className="w-5 h-5 text-primary" />
+                Vilka är där under dina dagar?
+              </h3>
+              <div className="space-y-2">
+                {existingBookings
+                  .filter((b) => b.dates.some((d) => selectedDates.includes(d)))
+                  .map((b, i) => {
+                    const overlapDates = b.dates.filter((d) => selectedDates.includes(d));
+                    return (
+                      <div key={i} className="flex items-center justify-between py-2 px-3 bg-card rounded-lg">
+                        <div>
+                          <span className="font-body font-medium text-foreground">{b.name}</span>
+                          <span className="text-muted-foreground text-sm ml-2">
+                            ({b.guests} {b.guests === 1 ? "person" : "personer"})
+                          </span>
+                        </div>
+                        <span className="text-xs text-muted-foreground font-body">
+                          {overlapDates.length} gemensamma {overlapDates.length === 1 ? "dag" : "dagar"}
+                        </span>
+                      </div>
+                    );
+                  })}
+                {existingBookings.filter((b) => b.dates.some((d) => selectedDates.includes(d))).length === 0 && (
+                  <p className="text-sm text-muted-foreground font-body">
+                    Inga andra är bokade dessa dagar ännu – bli först! 🎉
+                  </p>
+                )}
+              </div>
+            </motion.div>
+          )}
+
+          {/* Booking form */}
+          {!submitted ? (
+            <div className="bg-background rounded-xl p-8 shadow-soft">
+              <h3 className="font-display text-xl font-medium text-foreground mb-2">
+                Din anmälan
+              </h3>
+              {selectedDates.length > 0 && (
+                <p className="text-sm text-muted-foreground font-body mb-6">
+                  {selectedDates.length} {selectedDates.length === 1 ? "dag" : "dagar"} valda
+                  {firstDate && lastDate && firstDate !== lastDate && (
+                    <> · {parseInt(firstDate.split("-")[2])}–{parseInt(lastDate.split("-")[2])} juli</>
+                  )}
+                </p>
+              )}
+              <div className="grid md:grid-cols-2 gap-4 mb-6">
+                <div>
+                  <label className="block text-sm text-muted-foreground mb-2 font-body">
+                    Ditt namn (& eventuell partner)
+                  </label>
+                  <input
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="T.ex. Anna & Erik"
+                    className="w-full bg-card border border-border rounded-lg px-4 py-3 font-body text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm text-muted-foreground mb-2 font-body">
+                    Antal gäster
+                  </label>
+                  <select
+                    value={guests}
+                    onChange={(e) => setGuests(e.target.value)}
+                    className="w-full bg-card border border-border rounded-lg px-4 py-3 font-body text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  >
+                    {[1, 2, 3, 4].map((n) => (
+                      <option key={n} value={n}>
+                        {n} {n === 1 ? "person" : "personer"}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-2 bg-accent/20 rounded-lg p-4 mb-6">
+                <Info className="w-4 h-4 text-accent-foreground mt-0.5 flex-shrink-0" />
+                <p className="text-sm text-accent-foreground font-body">
+                  Jag hämtar er gärna vid flygplatsen i Pisa! Meddela flygtider så ordnar vi transport.
+                  Om huset är fullt kan du boka boende i närheten och ändå vara med på alla middagar och aktiviteter.
+                </p>
+              </div>
+
+              <button
+                onClick={handleSubmit}
+                disabled={selectedDates.length === 0 || !name}
+                className="w-full bg-gradient-warm text-primary-foreground font-body font-medium py-4 rounded-lg hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                {selectedDates.length === 0
+                  ? "Välj dagar i kalendern ovan"
+                  : "Skicka anmälan"}
+              </button>
+            </div>
+          ) : (
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="bg-secondary/10 rounded-xl p-8 text-center"
+            >
+              <div className="w-16 h-16 bg-secondary rounded-full flex items-center justify-center mx-auto mb-4">
+                <Check className="w-8 h-8 text-secondary-foreground" />
+              </div>
+              <h3 className="font-display text-2xl font-medium text-foreground mb-2">
+                Tack {name}! 🎉
+              </h3>
+              <p className="text-muted-foreground font-body mb-4">
+                Din intresseanmälan för {selectedDates.length} dagar i juli är registrerad.
+              </p>
+              <p className="text-sm text-muted-foreground font-body">
+                ⚠️ Bokningen sparas inte ännu – databasen behöver aktiveras. Kontakta värden!
+              </p>
+              <button
+                onClick={() => {
+                  setSubmitted(false);
+                  setSelectedDates([]);
+                  setName("");
+                }}
+                className="mt-4 text-primary font-body font-medium hover:underline"
+              >
+                Gör en ny anmälan
+              </button>
+            </motion.div>
+          )}
+        </motion.div>
+      </div>
+    </section>
+  );
+};
+
+export default DateSelector;

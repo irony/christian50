@@ -1,6 +1,6 @@
 import HeroSection from "@/components/HeroSection";
 import PropertyInfo from "@/components/PropertyInfo";
-import WeekSelector from "@/components/WeekSelector";
+import DateSelector from "@/components/DateSelector";
 import MapSection from "@/components/MapSection";
 import NearbyAccommodations from "@/components/NearbyAccommodations";
 
@@ -9,7 +9,7 @@ const Index = () => {
     <div className="min-h-screen bg-background">
       <HeroSection />
       <PropertyInfo />
-      <WeekSelector />
+      <DateSelector />
       <MapSection />
       <NearbyAccommodations />
 
