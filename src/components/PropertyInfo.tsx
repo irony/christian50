@@ -4,6 +4,7 @@ import villaPool from "@/assets/villa-pool.jpg";
 import villaGarden from "@/assets/villa-garden.jpg";
 import villaArea from "@/assets/villa-area.jpg";
 import villaMain from "@/assets/villa-main.jpg";
+import villaExterior from "@/assets/villa-exterior.jpg";
 
 const amenities = [
   { icon: Waves, label: "Privat pool" },
@@ -74,9 +75,9 @@ const PropertyInfo = () => {
           </div>
 
           {/* Photo grid */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-16">
-            {[villaPool, villaGarden, villaArea, villaMain].map((img, i) => (
-              <div key={i} className="aspect-square rounded-lg overflow-hidden">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-16">
+            {[villaMain, villaExterior, villaPool, villaGarden, villaArea].map((img, i) => (
+              <div key={i} className={`rounded-lg overflow-hidden ${i === 0 ? "col-span-2 row-span-2 aspect-[4/3]" : "aspect-square"}`}>
                 <img src={img} alt="Villa Galeotti" className="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
               </div>
             ))}
