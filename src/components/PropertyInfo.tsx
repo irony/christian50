@@ -49,11 +49,11 @@ const amenities = [
 ];
 
 const rooms = [
-  { name: "Sovrum 1", beds: "1 queensize-säng" },
-  { name: "Sovrum 2", beds: "1 queensize-säng" },
+  { name: "Sovrum 1", beds: "1 queensize-säng + 1 spjälsäng" },
+  { name: "Sovrum 2", beds: "1 queensize-säng + 1 barnsäng" },
   { name: "Sovrum 3", beds: "1 dubbelfuton" },
-  { name: "Sovrum 4", beds: "1 queensize-säng" },
-  { name: "Soffa (extra)", beds: "1 bäddsoffa" },
+  { name: "Sovrum 4", beds: "1 queensize-säng + 1 spjälsäng" },
+  { name: "Sovrum 5", beds: "1 queensize-säng + 1 spjälsäng" },
 ];
 
 const PropertyInfo = () => {
@@ -101,9 +101,9 @@ const PropertyInfo = () => {
           {/* Stats */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-16">
             {[
-              { icon: Home, label: "4 sovrum", sub: "Plats för 8" },
+              { icon: Home, label: "5 sovrum", sub: "Plats för 10" },
               { icon: Bath, label: "2 badrum", sub: "Badkar & dusch" },
-              { icon: Users, label: "Sovplats 9", sub: "4 sängar + bäddsoffa" },
+              { icon: Users, label: "5 queensize", sub: "+ spjälsängar & barnsäng" },
               { icon: Maximize, label: "240 kvm", sub: "7 tunnland tomt" },
             ].map((stat, i) => (
               <div key={i} className="bg-card rounded-lg p-5 shadow-soft text-center">
