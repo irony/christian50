@@ -63,7 +63,7 @@ function getDaysInMonth(year: number, month: number): Date[] {
 const DateSelector = () => {
   const [selectedDates, setSelectedDates] = useState<string[]>([]);
   const [name, setName] = useState("");
-  const [guests, setGuests] = useState("1");
+  const [guests, setGuests] = useState("1 vuxen");
   const [submitted, setSubmitted] = useState(false);
   const [hoveredDate, setHoveredDate] = useState<string | null>(null);
   const [viewMonth] = useState(6); // July (0-indexed)
@@ -81,7 +81,7 @@ const DateSelector = () => {
       const to = parseInt(sorted[sorted.length - 1].split("-")[2]);
       const subject = encodeURIComponent(`Bokning Villa Galeotti – ${name}`);
       const body = encodeURIComponent(
-        `Hej Christian!\n\n${name} vill gärna komma till Villa Galeotti.\n\nDatum: ${from}–${to} juli 2026\nAntal dagar: ${selectedDates.length}\nAntal gäster: ${guests}\n\nHälsningar,\n${name}`
+        `Hej Christian!\n\n${name} vill gärna komma till Villa Galeotti.\n\nDatum: ${from}–${to} juli 2026\nAntal dagar: ${selectedDates.length}\nSällskap: ${guests}\n\nHälsningar,\n${name}`
       );
       window.open(`mailto:christian@landgren.nu?subject=${subject}&body=${body}`, "_self");
       setSubmitted(true);
@@ -275,7 +275,7 @@ const DateSelector = () => {
               <div className="grid md:grid-cols-2 gap-4 mb-6">
                 <div>
                   <label className="block text-sm text-muted-foreground mb-2 font-body">
-                    Ditt namn (& eventuell partner)
+                    Ditt sällskaps namn
                   </label>
                   <input
                     type="text"
@@ -287,18 +287,21 @@ const DateSelector = () => {
                 </div>
                 <div>
                   <label className="block text-sm text-muted-foreground mb-2 font-body">
-                    Antal gäster
+                    Antal vuxna & barn
                   </label>
                   <select
                     value={guests}
                     onChange={(e) => setGuests(e.target.value)}
                     className="w-full bg-card border border-border rounded-lg px-4 py-3 font-body text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
                   >
-                    {[1, 2, 3, 4].map((n) => (
-                      <option key={n} value={n}>
-                        {n} {n === 1 ? "person" : "personer"}
-                      </option>
-                    ))}
+                    <option value="1 vuxen">1 vuxen</option>
+                    <option value="2 vuxna">2 vuxna</option>
+                    <option value="1 vuxen + 1 barn">1 vuxen + 1 barn</option>
+                    <option value="1 vuxen + 2 barn">1 vuxen + 2 barn</option>
+                    <option value="1 vuxen + 3 barn">1 vuxen + 3 barn</option>
+                    <option value="2 vuxna + 1 barn">2 vuxna + 1 barn</option>
+                    <option value="2 vuxna + 2 barn">2 vuxna + 2 barn</option>
+                    <option value="2 vuxna + 3 barn">2 vuxna + 3 barn</option>
                   </select>
                 </div>
               </div>
