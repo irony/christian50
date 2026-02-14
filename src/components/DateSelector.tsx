@@ -1,32 +1,24 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Check, Info, ChevronLeft, ChevronRight, Users } from "lucide-react";
+import { Check, Info, ChevronLeft, ChevronRight, Users, Mail } from "lucide-react";
 
-// Mock data for existing bookings
+function generateDateRange(startDay: number, endDay: number): string[] {
+  const dates: string[] = [];
+  for (let d = startDay; d <= endDay; d++) {
+    dates.push(`2026-07-${String(d).padStart(2, "0")}`);
+  }
+  return dates;
+}
+
 const existingBookings: { name: string; dates: string[]; guests: number }[] = [
   {
-    name: "Anna & Erik",
-    dates: ["2026-07-06", "2026-07-07", "2026-07-08", "2026-07-09", "2026-07-10", "2026-07-11", "2026-07-12"],
+    name: "William & Sixten",
+    dates: generateDateRange(5, 16),
     guests: 2,
   },
   {
-    name: "Lisa",
-    dates: ["2026-07-05", "2026-07-06", "2026-07-07", "2026-07-08"],
-    guests: 1,
-  },
-  {
-    name: "Johan & Maria",
-    dates: ["2026-07-19", "2026-07-20", "2026-07-21", "2026-07-22", "2026-07-23", "2026-07-24", "2026-07-25"],
-    guests: 2,
-  },
-  {
-    name: "Karin",
-    dates: ["2026-07-20", "2026-07-21", "2026-07-22"],
-    guests: 1,
-  },
-  {
-    name: "Peter",
-    dates: ["2026-07-22", "2026-07-23", "2026-07-24", "2026-07-25"],
+    name: "Edward",
+    dates: generateDateRange(6, 16),
     guests: 1,
   },
 ];
@@ -84,6 +76,14 @@ const DateSelector = () => {
 
   const handleSubmit = () => {
     if (selectedDates.length > 0 && name) {
+      const sorted = [...selectedDates].sort();
+      const from = parseInt(sorted[0].split("-")[2]);
+      const to = parseInt(sorted[sorted.length - 1].split("-")[2]);
+      const subject = encodeURIComponent(`Bokning Villa Galeotti – ${name}`);
+      const body = encodeURIComponent(
+        `Hej Christian!\n\n${name} vill gärna komma till Villa Galeotti.\n\nDatum: ${from}–${to} juli 2026\nAntal dagar: ${selectedDates.length}\nAntal gäster: ${guests}\n\nHälsningar,\n${name}`
+      );
+      window.open(`mailto:christian@landgren.nu?subject=${subject}&body=${body}`, "_self");
       setSubmitted(true);
     }
   };
@@ -314,11 +314,12 @@ const DateSelector = () => {
               <button
                 onClick={handleSubmit}
                 disabled={selectedDates.length === 0 || !name}
-                className="w-full bg-gradient-warm text-primary-foreground font-body font-medium py-4 rounded-lg hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed"
+                className="w-full bg-gradient-warm text-primary-foreground font-body font-medium py-4 rounded-lg hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
               >
+                <Mail className="w-4 h-4" />
                 {selectedDates.length === 0
                   ? "Välj dagar i kalendern ovan"
-                  : "Skicka anmälan"}
+                  : "Skicka anmälan via mail"}
               </button>
             </div>
           ) : (
@@ -334,10 +335,8 @@ const DateSelector = () => {
                 Tack {name}! 🎉
               </h3>
               <p className="text-muted-foreground font-body mb-4">
-                Din intresseanmälan för {selectedDates.length} dagar i juli är registrerad.
-              </p>
-              <p className="text-sm text-muted-foreground font-body">
-                ⚠️ Bokningen sparas inte ännu – databasen behöver aktiveras. Kontakta värden!
+                Ett mail med din anmälan för {selectedDates.length} dagar i juli har öppnats.
+                Skicka iväg det så återkommer Christian med en bekräftelse!
               </p>
               <button
                 onClick={() => {
