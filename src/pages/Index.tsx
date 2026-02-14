@@ -1,12 +1,29 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import HeroSection from "@/components/HeroSection";
+import PropertyInfo from "@/components/PropertyInfo";
+import WeekSelector from "@/components/WeekSelector";
+import MapSection from "@/components/MapSection";
+import NearbyAccommodations from "@/components/NearbyAccommodations";
 
 const Index = () => {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">Welcome to Your Blank App</h1>
-        <p className="text-xl text-muted-foreground">Start building your amazing project here!</p>
-      </div>
+    <div className="min-h-screen bg-background">
+      <HeroSection />
+      <PropertyInfo />
+      <WeekSelector />
+      <MapSection />
+      <NearbyAccommodations />
+
+      {/* Footer */}
+      <footer className="py-12 bg-foreground">
+        <div className="container mx-auto px-6 text-center">
+          <p className="font-display text-2xl text-primary-foreground/90 mb-2">
+            Vi ses i Toscana! 🇮🇹
+          </p>
+          <p className="text-primary-foreground/50 font-body text-sm">
+            Frågor? Kontakta värden direkt – transport från Pisa flygplats ordnas!
+          </p>
+        </div>
+      </footer>
     </div>
   );
 };
