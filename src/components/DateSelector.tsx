@@ -1,32 +1,79 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Check, Info, ChevronLeft, ChevronRight, Users, Mail } from "lucide-react";
 
-function generateDateRange(startDay: number, endDay: number): string[] {
-  const dates: string[] = [];
-  for (let d = startDay; d <= endDay; d++) {
-    dates.push(`2026-07-${String(d).padStart(2, "0")}`);
-  }
-  return dates;
+const SHEET_CSV_URL =
+  "https://docs.google.com/spreadsheets/d/14FyswLyl7ivWusQ6sGlZBiYwSE7zCuz3xb8PqtVaPio/export?format=csv";
+
+interface DayBooking {
+  dateKey: string;
+  groups: string[];
+  personCount: number;
+  roomsBooked: number;
+  maxPersons: number;
+  maxRooms: number;
 }
 
-const existingBookings: { name: string; dates: string[]; guests: number }[] = [
-  {
-    name: "William & Sixten",
-    dates: generateDateRange(5, 16),
-    guests: 2,
-  },
-  {
-    name: "Edward",
-    dates: generateDateRange(6, 16),
-    guests: 1,
-  },
-];
+function parseDateFromSheet(datumStr: string): string | null {
+  // format: "sön 5 juli" -> "2026-07-05"
+  const match = datumStr.match(/(\d+)\s+juli/);
+  if (!match) return null;
+  return `2026-07-${String(parseInt(match[1])).padStart(2, "0")}`;
+}
 
-const STAY_START = new Date(2026, 6, 5); // July 5
-const STAY_END = new Date(2026, 6, 25);   // July 25
+function parseSheetCSV(csv: string): DayBooking[] {
+  const lines = csv.split("\n").map((l) => l.trim()).filter(Boolean);
+  if (lines.length < 2) return [];
+  
+  const bookings: DayBooking[] = [];
+  for (let i = 1; i < lines.length; i++) {
+    // Simple CSV parse (no commas in values expected)
+    const cols = lines[i].split(",");
+    const dateKey = parseDateFromSheet(cols[0] || "");
+    if (!dateKey) continue;
 
-const MAX_GUESTS = 9;
+    const groups: string[] = [];
+    if (cols[1]?.trim()) groups.push(cols[1].trim().replace(/\+/g, " & "));
+    if (cols[2]?.trim()) groups.push(cols[2].trim().replace(/\+/g, " & "));
+
+    bookings.push({
+      dateKey,
+      groups,
+      personCount: parseInt(cols[3]) || 0,
+      roomsBooked: parseInt(cols[4]) || 0,
+      maxPersons: parseInt(cols[5]) || 9,
+      maxRooms: parseInt(cols[6]) || 5,
+    });
+  }
+  return bookings;
+}
+
+function useSheetBookings() {
+  const [bookings, setBookings] = useState<DayBooking[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch(SHEET_CSV_URL)
+      .then((r) => r.text())
+      .then((csv) => {
+        setBookings(parseSheetCSV(csv));
+        setLoading(false);
+      })
+      .catch(() => setLoading(false));
+  }, []);
+
+  return { bookings, loading };
+}
+
+function getGuestsOnDate(bookings: DayBooking[], dateKey: string): { names: string[]; count: number; maxPersons: number } {
+  const day = bookings.find((b) => b.dateKey === dateKey);
+  if (!day) return { names: [], count: 0, maxPersons: 9 };
+  return { names: day.groups, count: day.personCount, maxPersons: day.maxPersons };
+}
+
+const STAY_START = new Date(2026, 6, 5);
+const STAY_END = new Date(2026, 6, 26);
+
 const DAY_NAMES = ["Mån", "Tis", "Ons", "Tor", "Fre", "Lör", "Sön"];
 const MONTH_NAMES = ["Januari", "Februari", "Mars", "April", "Maj", "Juni", "Juli", "Augusti", "September", "Oktober", "November", "December"];
 
@@ -36,18 +83,6 @@ function formatDateKey(d: Date): string {
 
 function isInRange(d: Date): boolean {
   return d >= STAY_START && d <= STAY_END;
-}
-
-function getGuestsOnDate(dateKey: string): { names: string[]; count: number } {
-  const names: string[] = [];
-  let count = 0;
-  for (const b of existingBookings) {
-    if (b.dates.includes(dateKey)) {
-      names.push(b.name);
-      count += b.guests;
-    }
-  }
-  return { names, count };
 }
 
 function getDaysInMonth(year: number, month: number): Date[] {
@@ -61,13 +96,14 @@ function getDaysInMonth(year: number, month: number): Date[] {
 }
 
 const DateSelector = () => {
+  const { bookings, loading } = useSheetBookings();
   const [selectedDates, setSelectedDates] = useState<string[]>([]);
   const [name, setName] = useState("");
   const [guests, setGuests] = useState("1 vuxen");
   const [transport, setTransport] = useState("egen-bil");
   const [submitted, setSubmitted] = useState(false);
   const [hoveredDate, setHoveredDate] = useState<string | null>(null);
-  const [viewMonth] = useState(6); // July (0-indexed)
+  const [viewMonth] = useState(6);
 
   const toggleDate = (dateKey: string) => {
     setSelectedDates((prev) =>
@@ -143,8 +179,8 @@ const DateSelector = () => {
                 const dateKey = formatDateKey(day);
                 const inRange = isInRange(day);
                 const isSelected = selectedDates.includes(dateKey);
-                const { names, count } = getGuestsOnDate(dateKey);
-                const spotsLeft = MAX_GUESTS - count;
+                const { names, count, maxPersons } = getGuestsOnDate(bookings, dateKey);
+                const spotsLeft = maxPersons - count;
                 const isHovered = hoveredDate === dateKey;
 
                 return (
@@ -169,7 +205,7 @@ const DateSelector = () => {
                       </span>
                       {inRange && count > 0 && (
                         <span className={`text-[10px] leading-tight ${isSelected ? "text-primary-foreground/80" : "text-secondary"}`}>
-                          {count}/{MAX_GUESTS}
+                          {count}/{maxPersons}
                         </span>
                       )}
                       {isSelected && (
@@ -233,29 +269,33 @@ const DateSelector = () => {
                 Vilka är där under dina dagar?
               </h3>
               <div className="space-y-2">
-                {existingBookings
-                  .filter((b) => b.dates.some((d) => selectedDates.includes(d)))
-                  .map((b, i) => {
-                    const overlapDates = b.dates.filter((d) => selectedDates.includes(d));
+                {(() => {
+                  // Collect unique groups across selected dates
+                  const groupSet = new Map<string, number>();
+                  for (const dateKey of selectedDates) {
+                    const day = bookings.find((b) => b.dateKey === dateKey);
+                    if (!day) continue;
+                    for (const g of day.groups) {
+                      groupSet.set(g, (groupSet.get(g) || 0) + 1);
+                    }
+                  }
+                  const groups = Array.from(groupSet.entries());
+                  if (groups.length === 0) {
                     return (
-                      <div key={i} className="flex items-center justify-between py-2 px-3 bg-card rounded-lg">
-                        <div>
-                          <span className="font-body font-medium text-foreground">{b.name}</span>
-                          <span className="text-muted-foreground text-sm ml-2">
-                            ({b.guests} {b.guests === 1 ? "person" : "personer"})
-                          </span>
-                        </div>
-                        <span className="text-xs text-muted-foreground font-body">
-                          {overlapDates.length} gemensamma {overlapDates.length === 1 ? "dag" : "dagar"}
-                        </span>
-                      </div>
+                      <p className="text-sm text-muted-foreground font-body">
+                        Inga andra är bokade dessa dagar ännu – bli först! 🎉
+                      </p>
                     );
-                  })}
-                {existingBookings.filter((b) => b.dates.some((d) => selectedDates.includes(d))).length === 0 && (
-                  <p className="text-sm text-muted-foreground font-body">
-                    Inga andra är bokade dessa dagar ännu – bli först! 🎉
-                  </p>
-                )}
+                  }
+                  return groups.map(([groupName, overlapCount]) => (
+                    <div key={groupName} className="flex items-center justify-between py-2 px-3 bg-card rounded-lg">
+                      <span className="font-body font-medium text-foreground">{groupName}</span>
+                      <span className="text-xs text-muted-foreground font-body">
+                        {overlapCount} gemensamma {overlapCount === 1 ? "dag" : "dagar"}
+                      </span>
+                    </div>
+                  ));
+                })()}
               </div>
             </motion.div>
           )}
