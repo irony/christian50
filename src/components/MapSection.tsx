@@ -1,5 +1,9 @@
 import { motion } from "framer-motion";
 import { MapPin, Plane, Clock, Waves, ShoppingBag, Wine, TrainFront } from "lucide-react";
+import { useEffect, useRef } from "react";
+import "mapbox-gl/dist/mapbox-gl.css";
+
+const MAPBOX_TOKEN = "YOUR_MAPBOX_TOKEN_HERE"; // Public token – safe in frontend
 
 const places = [
   { icon: Waves, name: "Lido di Camaiore (strand)", time: "5 min", desc: "Vackra stränder med kristallklart vatten" },
@@ -11,7 +15,79 @@ const places = [
   { icon: MapPin, name: "Florens", time: "45 min", desc: "Renässansens huvudstad – konst & kultur" },
 ];
 
+interface MapMarker {
+  lng: number;
+  lat: number;
+  title: string;
+  desc: string;
+  color: string;
+}
+
+const markers: MapMarker[] = [
+  { lng: 10.3030, lat: 43.9380, title: "🏡 Villa Galeotti", desc: "Ert hus i Toscana!", color: "#b85c38" },
+  { lng: 10.3050, lat: 43.9120, title: "🏨 B&B Le Dune", desc: "Bed & Breakfast nära stranden", color: "#6b8e4e" },
+  { lng: 10.3100, lat: 43.9400, title: "🏨 Hotel Siesta", desc: "Hotell med pool", color: "#6b8e4e" },
+  { lng: 10.2900, lat: 43.9200, title: "🏠 Airbnb", desc: "Lägenheter i Camaiore", color: "#6b8e4e" },
+  { lng: 10.3080, lat: 43.9150, title: "🏖️ Strand", desc: "Lido di Camaiore", color: "#d4943a" },
+  { lng: 10.1690, lat: 43.9610, title: "🛍️ Forte dei Marmi", desc: "Shopping & strand", color: "#d4943a" },
+  { lng: 10.5027, lat: 43.8429, title: "🏛️ Lucca", desc: "Medeltida stad", color: "#d4943a" },
+  { lng: 10.3926, lat: 43.6838, title: "✈️ Pisa flygplats", desc: "PSA", color: "#d4943a" },
+  { lng: 10.3060, lat: 43.9350, title: "🚂 Camaiore station", desc: "Tågstation", color: "#d4943a" },
+];
+
 const MapSection = () => {
+  const mapContainer = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<mapboxgl.Map | null>(null);
+
+  useEffect(() => {
+    if (!mapContainer.current || MAPBOX_TOKEN === "YOUR_MAPBOX_TOKEN_HERE") return;
+
+    import("mapbox-gl").then((mapboxgl) => {
+      mapboxgl.default.accessToken = MAPBOX_TOKEN;
+
+      const map = new mapboxgl.default.Map({
+        container: mapContainer.current!,
+        style: "mapbox://styles/mapbox/outdoors-v12",
+        center: [10.32, 43.88],
+        zoom: 10.5,
+      });
+
+      map.addControl(new mapboxgl.default.NavigationControl(), "top-right");
+
+      markers.forEach((m) => {
+        const popup = new mapboxgl.default.Popup({ offset: 25 }).setHTML(
+          `<div style="font-family: 'Inter', sans-serif; padding: 4px;">
+            <strong style="font-size: 14px;">${m.title}</strong>
+            <p style="margin: 4px 0 0; font-size: 12px; color: #666;">${m.desc}</p>
+          </div>`
+        );
+
+        const el = document.createElement("div");
+        el.style.width = m.title.includes("Villa") ? "32px" : "24px";
+        el.style.height = m.title.includes("Villa") ? "32px" : "24px";
+        el.style.backgroundColor = m.color;
+        el.style.borderRadius = "50%";
+        el.style.border = "3px solid white";
+        el.style.boxShadow = "0 2px 8px rgba(0,0,0,0.3)";
+        el.style.cursor = "pointer";
+        if (m.title.includes("Villa")) {
+          el.style.zIndex = "10";
+        }
+
+        new mapboxgl.default.Marker({ element: el })
+          .setLngLat([m.lng, m.lat])
+          .setPopup(popup)
+          .addTo(map);
+      });
+
+      mapRef.current = map;
+    });
+
+    return () => {
+      mapRef.current?.remove();
+    };
+  }, []);
+
   return (
     <section className="py-20 bg-background">
       <div className="container mx-auto px-6">
@@ -25,22 +101,32 @@ const MapSection = () => {
           <h2 className="font-display text-3xl md:text-4xl font-medium text-foreground mb-3 text-center">
             Utforska området
           </h2>
-          <p className="text-muted-foreground font-body text-center mb-8">
+          <p className="text-muted-foreground font-body text-center mb-4">
             Camaiore ligger perfekt placerat mellan bergen och havet i Toscana.
           </p>
 
-          {/* Embedded map centered on villa */}
+          {/* Legend */}
+          <div className="flex justify-center gap-6 mb-6 text-sm font-body text-muted-foreground">
+            <span className="flex items-center gap-1.5">
+              <span className="w-3 h-3 rounded-full inline-block" style={{ backgroundColor: "#b85c38" }} /> Villan
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="w-3 h-3 rounded-full inline-block" style={{ backgroundColor: "#6b8e4e" }} /> Boenden
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="w-3 h-3 rounded-full inline-block" style={{ backgroundColor: "#d4943a" }} /> Platser
+            </span>
+          </div>
+
+          {/* Mapbox map */}
           <div className="rounded-xl overflow-hidden shadow-card mb-12 aspect-video">
-            <iframe
-              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d45000!2d10.32!3d43.87!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x12d5830e5f0e0e0f%3A0x4a5c9c6d5e7f8a9b!2sCamaiore%2C+Province+of+Lucca!5e0!3m2!1ssv!2sse!4v1700000000000!5m2!1ssv!2sse"
-              width="100%"
-              height="100%"
-              style={{ border: 0 }}
-              allowFullScreen
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              title="Karta över Camaiore"
-            />
+            {MAPBOX_TOKEN === "YOUR_MAPBOX_TOKEN_HERE" ? (
+              <div className="w-full h-full bg-muted flex items-center justify-center">
+                <p className="text-muted-foreground font-body text-sm">Mapbox-token saknas – kartan visas när den läggs in.</p>
+              </div>
+            ) : (
+              <div ref={mapContainer} className="w-full h-full" />
+            )}
           </div>
 
           {/* Places grid */}
