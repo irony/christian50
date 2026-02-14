@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { MapPin, Plane, Clock, Waves, ShoppingBag, Wine, Home, Bed } from "lucide-react";
+import { MapPin, Plane, Clock, Waves, ShoppingBag, Wine, Home, Bed, TrainFront } from "lucide-react";
 import { useState } from "react";
 
 const places = [
@@ -7,6 +7,7 @@ const places = [
   { icon: ShoppingBag, name: "Forte dei Marmi", time: "8 min", desc: "Exklusiv shoppingdestination vid havet" },
   { icon: MapPin, name: "Lucca", time: "25 min", desc: "Medeltida stad med fantastisk arkitektur" },
   { icon: Plane, name: "Pisa flygplats (PSA)", time: "31 min", desc: "Närmaste internationella flygplats" },
+  { icon: TrainFront, name: "Camaiore station", time: "5 min", desc: "Tågförbindelse till Pisa, Lucca & Florens" },
   { icon: Wine, name: "Chianti-kullarna", time: "45 min", desc: "Vinprovning i världens mest kända vindal" },
   { icon: MapPin, name: "Florens", time: "45 min", desc: "Renässansens huvudstad – konst & kultur" },
 ];
@@ -22,6 +23,7 @@ const mapMarkers = [
   { name: "Forte dei Marmi", type: "poi" as const, top: 22, left: 18, desc: "Shopping & strand" },
   { name: "Lucca", type: "poi" as const, top: 48, left: 82, desc: "Medeltida stad" },
   { name: "Pisa ✈️", type: "poi" as const, top: 80, left: 62, desc: "Flygplats PSA" },
+  { name: "Camaiore 🚂", type: "poi" as const, top: 32, left: 55, desc: "Tågstation" },
 ];
 
 const markerColors = {

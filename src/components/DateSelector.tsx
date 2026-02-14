@@ -34,7 +34,7 @@ const existingBookings: { name: string; dates: string[]; guests: number }[] = [
 const STAY_START = new Date(2026, 6, 5); // July 5
 const STAY_END = new Date(2026, 6, 25);   // July 25
 
-const MAX_GUESTS = 8;
+const MAX_GUESTS = 9;
 const DAY_NAMES = ["Mån", "Tis", "Ons", "Tor", "Fre", "Lör", "Sön"];
 const MONTH_NAMES = ["Januari", "Februari", "Mars", "April", "Maj", "Juni", "Juli", "Augusti", "September", "Oktober", "November", "December"];
 
