@@ -7,7 +7,7 @@ const MAPBOX_TOKEN = "pk.eyJ1IjoibGFuZGdyZW4iLCJhIjoiY2lmdG9jcmJjMDF5OHQwbTd3N25
 
 const places = [
   { icon: Waves, name: "Lido di Camaiore (strand)", time: "5 min", desc: "Vackra stränder med kristallklart vatten", lng: 10.2400, lat: 43.9050 },
-  { icon: TrainFront, name: "Camaiore station", time: "5 min", desc: "Tågförbindelse till Pisa, Lucca & Florens", lng: 10.3050, lat: 43.9340 },
+  { icon: TrainFront, name: "Camaiore station", time: "5 min", desc: "Tågförbindelse till Pisa, Lucca & Florens", lng: 10.2477, lat: 43.9122 },
   { icon: ShoppingBag, name: "Forte dei Marmi", time: "8 min", desc: "Exklusiv shoppingdestination vid havet", lng: 10.1690, lat: 43.9610 },
   { icon: MapPin, name: "Lucca", time: "25 min", desc: "Medeltida stad med fantastisk arkitektur", lng: 10.5027, lat: 43.8429 },
   { icon: Plane, name: "Pisa flygplats (PSA)", time: "31 min", desc: "Närmaste internationella flygplats", lng: 10.3926, lat: 43.6838 },
@@ -31,7 +31,7 @@ const markers: MapMarker[] = [
   { lng: 10.2400, lat: 43.9050, title: "🏖️ Strand", desc: "Lido di Camaiore", color: "#d4943a" },
   { lng: 10.5027, lat: 43.8429, title: "🏛️ Lucca", desc: "Medeltida stad", color: "#d4943a" },
   { lng: 10.3926, lat: 43.6838, title: "✈️ Pisa flygplats", desc: "PSA", color: "#d4943a" },
-  { lng: 10.3050, lat: 43.9340, title: "🚂 Camaiore station", desc: "Tågstation", color: "#d4943a" },
+  { lng: 10.2477, lat: 43.9122, title: "🚂 Camaiore station", desc: "Tågstation", color: "#d4943a" },
 ];
 
 const MapSection = () => {
