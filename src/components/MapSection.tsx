@@ -24,7 +24,7 @@ interface MapMarker {
 }
 
 const markers: MapMarker[] = [
-  { lng: 10.3058, lat: 43.9350, title: "🏡 Villa Galeotti", desc: "262 Via Cecchelli, Camaiore", color: "#b85c38" },
+  { lng: 10.321978, lat: 43.921952, title: "🏡 Villa Galeotti", desc: "262 Via Cecchelli, Camaiore", color: "#b85c38" },
   { lng: 10.2420, lat: 43.9060, title: "🏨 Hotell Lido di Camaiore", desc: "Strandhotell", color: "#6b8e4e" },
   { lng: 10.3100, lat: 43.9350, title: "🏨 Hotell Camaiore", desc: "Hotell i centrum", color: "#6b8e4e" },
   { lng: 10.1690, lat: 43.9610, title: "🏨 Hotell Forte dei Marmi", desc: "Lyxhotell vid havet", color: "#6b8e4e" },
