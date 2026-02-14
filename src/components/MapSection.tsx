@@ -3,7 +3,7 @@ import { MapPin, Plane, Clock, Waves, ShoppingBag, Wine, TrainFront } from "luci
 import { useEffect, useRef } from "react";
 import "mapbox-gl/dist/mapbox-gl.css";
 
-const MAPBOX_TOKEN = "YOUR_MAPBOX_TOKEN_HERE"; // Public token – safe in frontend
+const MAPBOX_TOKEN = "pk.eyJ1IjoibGFuZGdyZW4iLCJhIjoiY2lmdG9jcmJjMDF5OHQwbTd3N25rcjhhcyJ9.qpVIAJhkz3i8_VGYSbu3Yw";
 
 const places = [
   { icon: Waves, name: "Lido di Camaiore (strand)", time: "5 min", desc: "Vackra stränder med kristallklart vatten" },
@@ -40,7 +40,7 @@ const MapSection = () => {
   const mapRef = useRef<mapboxgl.Map | null>(null);
 
   useEffect(() => {
-    if (!mapContainer.current || MAPBOX_TOKEN === "YOUR_MAPBOX_TOKEN_HERE") return;
+    if (!mapContainer.current || !MAPBOX_TOKEN) return;
 
     import("mapbox-gl").then((mapboxgl) => {
       mapboxgl.default.accessToken = MAPBOX_TOKEN;
@@ -120,13 +120,7 @@ const MapSection = () => {
 
           {/* Mapbox map */}
           <div className="rounded-xl overflow-hidden shadow-card mb-12 aspect-video">
-            {MAPBOX_TOKEN === "YOUR_MAPBOX_TOKEN_HERE" ? (
-              <div className="w-full h-full bg-muted flex items-center justify-center">
-                <p className="text-muted-foreground font-body text-sm">Mapbox-token saknas – kartan visas när den läggs in.</p>
-              </div>
-            ) : (
-              <div ref={mapContainer} className="w-full h-full" />
-            )}
+            <div ref={mapContainer} className="w-full h-full" />
           </div>
 
           {/* Places grid */}
